@@ -207,11 +207,12 @@ local function initUsableItems()
 end
 
 function EZP.ACE:OnClick()
-	if (arg1 == "LeftButton") then
+	if arg1 == "LeftButton" then
 		if EZP.ConfigFrame:IsVisible() then
 			EZP.ConfigFrame:Hide()
 		else
-			EZP:UpdateTexture(); EZP.ConfigFrame:Show()
+			EZP:UpdateTexture()
+			EZP.ConfigFrame:Show()
 		end
 	end
 end
@@ -275,7 +276,7 @@ EZP.Work = {
 		[13] = "Interface\\Icons\\INV_Potion_105",
 		[14] = "Interface\\Icons\\INV_Potion_100",
 		[15] = "Interface\\Icons\\INV_POTION_26",
-	}
+	},
 }
 
 local poisonsCount = table.getn(EZP.Work.Poison)
@@ -374,7 +375,7 @@ local function timeleftWarn(text, hand, props)
 
 		if tonumber(minutes) < 6 then
 			EZP.ConfigFrame[hand].Background:SetVertexColor(1, 0, 0, 0.8)
-			EZP.ConfigFrame[hand].Count:SetText(minutes.."m")
+			EZP.ConfigFrame[hand].Count:SetText(minutes .. "m")
 			EZP.ConfigFrame[hand].Count:SetFont("Fonts\\ARIALN.TTF", props.fontSize, "OUTLINE")
 		else
 			EZP.ConfigFrame[hand].Count:SetText("")
@@ -384,7 +385,7 @@ local function timeleftWarn(text, hand, props)
 		local _, _, seconds = string.find(text, "(%d+)秒")
 		if EZPcfg.LeftWarn == 1 and tonumber(seconds) then
 			EZP.ConfigFrame[hand].Background:SetVertexColor(1, 0, 0, 0.8)
-			EZP.ConfigFrame[hand].Count:SetText(seconds.."s")
+			EZP.ConfigFrame[hand].Count:SetText(seconds .. "s")
 			EZP.ConfigFrame[hand].Count:SetFont("Fonts\\ARIALN.TTF", props.fontSize, "OUTLINE")
 		else
 			EZP.ConfigFrame[hand].Count:SetText("")
@@ -600,12 +601,11 @@ function EZP.ConfigFrame:ConfigureUI()
 	self:SetScale(currentScale)
 	local backdrop = {
 		bgFile = "Interface\\TutorialFrame\\TutorialFrameBackground",
-		edgeFile =
-		"Interface\\Tooltips\\UI-Tooltip-Border",
+		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
 		tile = true,
 		tileSize = 16,
 		edgeSize = 16,
-		insets = { left = 3, right = 5, top = 3, bottom = 5 }
+		insets = { left = 3, right = 5, top = 3, bottom = 5 },
 	} -- path to the background texture
 	self:SetBackdrop(backdrop)
 	self:SetBackdropColor(0, 0, 0, 0.8)
@@ -620,16 +620,24 @@ function EZP.ConfigFrame:ConfigureUI()
 	self.ProfileButton:SetWidth(82)
 	self.ProfileButton:SetHeight(12)
 	self.ProfileButton:SetPoint("BOTTOM", self, "TOP", 0, 0)
-	self.ProfileButton:SetScript("OnEnter", function() for j = 1, 7 do self.ProfileButton[j]:Show() end end)
-	self.ProfileButton:SetScript("OnLeave", function() for j = 1, 7 do self.ProfileButton[j]:Hide() end end)
+	self.ProfileButton:SetScript("OnEnter", function()
+		for j = 1, 7 do
+			self.ProfileButton[j]:Show()
+		end
+	end)
+	self.ProfileButton:SetScript("OnLeave", function()
+		for j = 1, 7 do
+			self.ProfileButton[j]:Hide()
+		end
+	end)
 
 	for i = 1, 8 do
 		if i == 1 then
-			self.ProfileButton[i] = CreateFrame("Button", nil, self.ProfileButton); self.ProfileButton[i]:SetPoint("BOTTOM",
-				self, "TOPLEFT", 11, 0)
+			self.ProfileButton[i] = CreateFrame("Button", nil, self.ProfileButton)
+			self.ProfileButton[i]:SetPoint("BOTTOM", self, "TOPLEFT", 11, 0)
 		else
-			self.ProfileButton[i] = CreateFrame("Button", nil, self.ProfileButton[i - 1]); self.ProfileButton[i]:SetPoint(
-				"LEFT", self.ProfileButton[i - 1], "RIGHT", 3, 0)
+			self.ProfileButton[i] = CreateFrame("Button", nil, self.ProfileButton[i - 1])
+			self.ProfileButton[i]:SetPoint("LEFT", self.ProfileButton[i - 1], "RIGHT", 3, 0)
 		end
 		self.ProfileButton[i]:SetID(i)
 		self.ProfileButton[i]:SetWidth(7)
@@ -638,8 +646,16 @@ function EZP.ConfigFrame:ConfigureUI()
 			EZP:SetProfile(this:GetID())
 		end)
 		self.ProfileButton[i]:SetNormalTexture("Interface\\AddOns\\EzPoison\\Media\\buttonD")
-		self.ProfileButton[i]:SetScript("OnEnter", function() for j = 1, 7 do self.ProfileButton[j]:Show() end end)
-		self.ProfileButton[i]:SetScript("OnLeave", function() for j = 1, 7 do self.ProfileButton[j]:Hide() end end)
+		self.ProfileButton[i]:SetScript("OnEnter", function()
+			for j = 1, 7 do
+				self.ProfileButton[j]:Show()
+			end
+		end)
+		self.ProfileButton[i]:SetScript("OnLeave", function()
+			for j = 1, 7 do
+				self.ProfileButton[j]:Hide()
+			end
+		end)
 		self.ProfileButton[i]:Hide()
 	end
 
@@ -674,7 +690,9 @@ function EZP.ConfigFrame:ConfigureUI()
 			info.text = item.name
 			info.icon = item.texture
 			info.checked = false
-			info.textR = 0.4; info.textG = 0.8; info.textB = 0.4
+			info.textR = 0.4
+			info.textG = 0.8
+			info.textB = 0.4
 			info.isTitle = nil
 			info.arg1 = item.id
 			info.func = function(a1)
@@ -688,7 +706,9 @@ function EZP.ConfigFrame:ConfigureUI()
 		info = {}
 		info.text = "无"
 		info.checked = false
-		info.textR = 1; info.textG = 1; info.textB = 1
+		info.textR = 1
+		info.textG = 1
+		info.textB = 1
 		info.isTitle = nil
 		info.func = function()
 			UIDropDownMenu_SetSelectedID(getglobal("EZPMainHandDD"), 1, 0)
@@ -707,8 +727,12 @@ function EZP.ConfigFrame:ConfigureUI()
 	self.MainHand:SetPoint("LEFT", 7, 0)
 	self.MainHand:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	self.MainHand:SetScript("OnClick", function()
-		if arg1 == "LeftButton" then EZP:ApplyPoisen("MH") end
-		if arg1 == "RightButton" then ToggleDropDownMenu(1, nil, self.MainHand.BorderDropdown, self.OffHand, 0, 0) end
+		if arg1 == "LeftButton" then
+			EZP:ApplyPoisen("MH")
+		end
+		if arg1 == "RightButton" then
+			ToggleDropDownMenu(1, nil, self.MainHand.BorderDropdown, self.OffHand, 0, 0)
+		end
 	end)
 	self.MainHand:SetScript("OnEnter", function()
 		self.MainHand.Background:SetVertexColor(1, 1, 1, 1)
@@ -790,7 +814,9 @@ function EZP.ConfigFrame:ConfigureUI()
 			info.text = item.name
 			info.icon = item.texture
 			info.checked = false
-			info.textR = 0.4; info.textG = 0.8; info.textB = 0.4
+			info.textR = 0.4
+			info.textG = 0.8
+			info.textB = 0.4
 			info.isTitle = nil
 			info.arg1 = item.id
 			info.func = function(a1)
@@ -804,7 +830,9 @@ function EZP.ConfigFrame:ConfigureUI()
 		info = {}
 		info.text = "无"
 		info.checked = false
-		info.textR = 1; info.textG = 1; info.textB = 1
+		info.textR = 1
+		info.textG = 1
+		info.textB = 1
 		info.isTitle = nil
 		info.func = function()
 			UIDropDownMenu_SetSelectedID(getglobal("EZPOffHandDD"), 1, 0)
@@ -823,8 +851,12 @@ function EZP.ConfigFrame:ConfigureUI()
 	self.OffHand:SetPoint("RIGHT", -7, 0)
 	self.OffHand:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	self.OffHand:SetScript("OnClick", function()
-		if arg1 == "LeftButton" then EZP:ApplyPoisen("OH") end
-		if arg1 == "RightButton" then ToggleDropDownMenu(1, nil, self.OffHand.BorderDropdown, self.OffHand, 0, 0) end
+		if arg1 == "LeftButton" then
+			EZP:ApplyPoisen("OH")
+		end
+		if arg1 == "RightButton" then
+			ToggleDropDownMenu(1, nil, self.OffHand.BorderDropdown, self.OffHand, 0, 0)
+		end
 	end)
 	self.OffHand:SetScript("OnEnter", function()
 		self.OffHand.Background:SetVertexColor(1, 1, 1, 1)
@@ -867,10 +899,20 @@ function EZP.ConfigFrame:ConfigureUI()
 	self.OffHand.Count:SetTextColor(1, 0, 0, 0.9)
 	self.OffHand.Count:SetText("")
 
-	self:SetScript("OnShow", function() if EZPcfg then EZPcfg.isVisible = 1 end end)
-	self:SetScript("OnHide", function() if EZPcfg then EZPcfg.isVisible = nil end end)
+	self:SetScript("OnShow", function()
+		if EZPcfg then
+			EZPcfg.isVisible = 1
+		end
+	end)
+	self:SetScript("OnHide", function()
+		if EZPcfg then
+			EZPcfg.isVisible = nil
+		end
+	end)
 
-	if not EZPcfg.isVisible then EZP.ConfigFrame:Hide() end
+	if not EZPcfg.isVisible then
+		EZP.ConfigFrame:Hide()
+	end
 
 	EZP.skin_pfUI()
 end
@@ -887,15 +929,23 @@ local ezPoisonPfUISkinRetryFrame
 local ezPoisonPfUIConfigBootstrapped
 
 local function EnsurePfUISkinLoaded()
-	if ezPoisonPfUISkinLoadedOnce then return true end
+	if ezPoisonPfUISkinLoadedOnce then
+		return true
+	end
 	-- 兼容：pfUI.bootup 一直为 true 时，主 OnEvent 可能没执行完。
 	-- 只在第一次 Ensure 时尝试补齐配置/字体环境，避免 LoadSkin 里依赖的 pfUI 配置为空。
 	if pfUI and pfUI.bootup and not ezPoisonPfUIConfigBootstrapped then
 		ezPoisonPfUIConfigBootstrapped = true
 		pcall(function()
-			if pfUI.LoadConfig then pfUI:LoadConfig() end
-			if pfUI.MigrateConfig then pfUI:MigrateConfig() end
-			if pfUI.UpdateFonts then pfUI:UpdateFonts() end
+			if pfUI.LoadConfig then
+				pfUI:LoadConfig()
+			end
+			if pfUI.MigrateConfig then
+				pfUI:MigrateConfig()
+			end
+			if pfUI.UpdateFonts then
+				pfUI:UpdateFonts()
+			end
 		end)
 	end
 	if not (pfUI and pfUI.api and pfUI.LoadSkin and pfUI.skin and pfUI.skin["EzPoison"]) then
@@ -931,7 +981,7 @@ local function RegisterPfUISkin()
 		end
 
 		pfUI.api.StripTextures(EZP.ConfigFrame, true)
-		pfUI.api.CreateBackdrop(EZP.ConfigFrame, nil, nil, .75)
+		pfUI.api.CreateBackdrop(EZP.ConfigFrame, nil, nil, 0.75)
 		pfUI.api.CreateBackdropShadow(EZP.ConfigFrame)
 
 		EZP.ConfigFrame.backdrop:SetPoint("TOPLEFT", 0, 0)
@@ -1050,7 +1100,7 @@ end
 -- end
 
 local function getProfileName(index)
-	local prefix = ''
+	local prefix = ""
 	if EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == index then
 		prefix = "|cFFFFCC00" .. "✔" .. "|r"
 	end
@@ -1081,27 +1131,50 @@ function EZP:ConfigFubar()
 					order = 1,
 					args = {
 						Profiletoggle = {
-							type = 'toggle',
+							type = "toggle",
 							name = "启用",
 							desc = "启用此配置文件",
-							get = function() return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 1 end,
-							set = function() EZP:SetProfile(1) end,
+							get = function()
+								return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 1
+							end,
+							set = function()
+								EZP:SetProfile(1)
+							end,
 							order = 1,
 						},
 						Profileuse = {
-							type = 'text',
+							type = "text",
 							name = "重命名",
 							desc = "重命名此配置文件",
-							get = function() local p = EZPcfg.Profile and EZPcfg.Profile[1]; return p and p.Name end,
+							get = function()
+								local p = EZPcfg.Profile and EZPcfg.Profile[1]
+								return p and p.Name
+							end,
 							set = function(value)
-								if not value or value == "" then value = "方案 1" end
-								if not EZPcfg.Profile then EZPcfg.Profile = {} end
-								if not EZPcfg.Profile[1] then EZPcfg.Profile[1] = { MainHand = 0, OffHand = 0, Name = "方案 1" } end
+								if not value or value == "" then
+									value = "方案 1"
+								end
+								if not EZPcfg.Profile then
+									EZPcfg.Profile = {}
+								end
+								if not EZPcfg.Profile[1] then
+									EZPcfg.Profile[1] = { MainHand = 0, OffHand = 0, Name = "方案 1" }
+								end
 								EZPcfg.Profile[1].Name = value
 								DEFAULT_CHAT_FRAME:AddMessage(
-									"EzPoison: " ..
-									"|cFFFFFFFF" .. "Profile 1 renamed to: " ..
-									"|cFFCC9900" .. EZPcfg.Profile[1].Name .. "|r" .. "|cFFFFFFFF" .. "." .. "|r", 0.4, 0.8, 0.4)
+									"EzPoison: "
+										.. "|cFFFFFFFF"
+										.. "Profile 1 renamed to: "
+										.. "|cFFCC9900"
+										.. EZPcfg.Profile[1].Name
+										.. "|r"
+										.. "|cFFFFFFFF"
+										.. "."
+										.. "|r",
+									0.4,
+									0.8,
+									0.4
+								)
 								-- 刷新菜单以显示新名称
 								EZP:updateProfileName(1, value)
 							end,
@@ -1117,27 +1190,50 @@ function EZP:ConfigFubar()
 					order = 2,
 					args = {
 						Profiletoggle = {
-							type = 'toggle',
+							type = "toggle",
 							name = "启用",
 							desc = "启用此配置文件",
-							get = function() return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 2 end,
-							set = function() EZP:SetProfile(2) end,
+							get = function()
+								return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 2
+							end,
+							set = function()
+								EZP:SetProfile(2)
+							end,
 							order = 1,
 						},
 						Profileuse = {
-							type = 'text',
+							type = "text",
 							name = "重命名",
 							desc = "重命名此配置文件",
-							get = function() local p = EZPcfg.Profile and EZPcfg.Profile[2]; return p and p.Name end,
+							get = function()
+								local p = EZPcfg.Profile and EZPcfg.Profile[2]
+								return p and p.Name
+							end,
 							set = function(value)
-								if not value or value == "" then value = "方案 2" end
-								if not EZPcfg.Profile then EZPcfg.Profile = {} end
-								if not EZPcfg.Profile[2] then EZPcfg.Profile[2] = { MainHand = 0, OffHand = 0, Name = "方案 2" } end
+								if not value or value == "" then
+									value = "方案 2"
+								end
+								if not EZPcfg.Profile then
+									EZPcfg.Profile = {}
+								end
+								if not EZPcfg.Profile[2] then
+									EZPcfg.Profile[2] = { MainHand = 0, OffHand = 0, Name = "方案 2" }
+								end
 								EZPcfg.Profile[2].Name = value
 								DEFAULT_CHAT_FRAME:AddMessage(
-									"EzPoison: " ..
-									"|cFFFFFFFF" .. "Profile 2 renamed to: " ..
-									"|cFFCC9900" .. EZPcfg.Profile[2].Name .. "|r" .. "|cFFFFFFFF" .. "." .. "|r", 0.4, 0.8, 0.4)
+									"EzPoison: "
+										.. "|cFFFFFFFF"
+										.. "Profile 2 renamed to: "
+										.. "|cFFCC9900"
+										.. EZPcfg.Profile[2].Name
+										.. "|r"
+										.. "|cFFFFFFFF"
+										.. "."
+										.. "|r",
+									0.4,
+									0.8,
+									0.4
+								)
 								-- 刷新菜单以显示新名称
 								EZP:updateProfileName(2, value)
 							end,
@@ -1153,27 +1249,50 @@ function EZP:ConfigFubar()
 					order = 3,
 					args = {
 						Profiletoggle = {
-							type = 'toggle',
+							type = "toggle",
 							name = "启用",
 							desc = "启用此配置文件",
-							get = function() return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 3 end,
-							set = function() EZP:SetProfile(3) end,
+							get = function()
+								return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 3
+							end,
+							set = function()
+								EZP:SetProfile(3)
+							end,
 							order = 1,
 						},
 						Profileuse = {
-							type = 'text',
+							type = "text",
 							name = "重命名",
 							desc = "重命名此配置文件",
-							get = function() local p = EZPcfg.Profile and EZPcfg.Profile[3]; return p and p.Name end,
+							get = function()
+								local p = EZPcfg.Profile and EZPcfg.Profile[3]
+								return p and p.Name
+							end,
 							set = function(value)
-								if not value or value == "" then value = "方案 3" end
-								if not EZPcfg.Profile then EZPcfg.Profile = {} end
-								if not EZPcfg.Profile[3] then EZPcfg.Profile[3] = { MainHand = 0, OffHand = 0, Name = "方案 3" } end
+								if not value or value == "" then
+									value = "方案 3"
+								end
+								if not EZPcfg.Profile then
+									EZPcfg.Profile = {}
+								end
+								if not EZPcfg.Profile[3] then
+									EZPcfg.Profile[3] = { MainHand = 0, OffHand = 0, Name = "方案 3" }
+								end
 								EZPcfg.Profile[3].Name = value
 								DEFAULT_CHAT_FRAME:AddMessage(
-									"EzPoison: " ..
-									"|cFFFFFFFF" .. "Profile 3 renamed to: " ..
-									"|cFFCC9900" .. EZPcfg.Profile[3].Name .. "|r" .. "|cFFFFFFFF" .. "." .. "|r", 0.4, 0.8, 0.4)
+									"EzPoison: "
+										.. "|cFFFFFFFF"
+										.. "Profile 3 renamed to: "
+										.. "|cFFCC9900"
+										.. EZPcfg.Profile[3].Name
+										.. "|r"
+										.. "|cFFFFFFFF"
+										.. "."
+										.. "|r",
+									0.4,
+									0.8,
+									0.4
+								)
 								-- 刷新菜单以显示新名称
 								EZP:updateProfileName(3, value)
 							end,
@@ -1189,27 +1308,50 @@ function EZP:ConfigFubar()
 					order = 4,
 					args = {
 						Profiletoggle = {
-							type = 'toggle',
+							type = "toggle",
 							name = "启用",
 							desc = "启用此配置文件",
-							get = function() return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 4 end,
-							set = function() EZP:SetProfile(4) end,
+							get = function()
+								return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 4
+							end,
+							set = function()
+								EZP:SetProfile(4)
+							end,
 							order = 1,
 						},
 						Profileuse = {
-							type = 'text',
+							type = "text",
 							name = "重命名",
 							desc = "重命名此配置文件",
-							get = function() local p = EZPcfg.Profile and EZPcfg.Profile[4]; return p and p.Name end,
+							get = function()
+								local p = EZPcfg.Profile and EZPcfg.Profile[4]
+								return p and p.Name
+							end,
 							set = function(value)
-								if not value or value == "" then value = "方案 4" end
-								if not EZPcfg.Profile then EZPcfg.Profile = {} end
-								if not EZPcfg.Profile[4] then EZPcfg.Profile[4] = { MainHand = 0, OffHand = 0, Name = "方案 4" } end
+								if not value or value == "" then
+									value = "方案 4"
+								end
+								if not EZPcfg.Profile then
+									EZPcfg.Profile = {}
+								end
+								if not EZPcfg.Profile[4] then
+									EZPcfg.Profile[4] = { MainHand = 0, OffHand = 0, Name = "方案 4" }
+								end
 								EZPcfg.Profile[4].Name = value
 								DEFAULT_CHAT_FRAME:AddMessage(
-									"EzPoison: " ..
-									"|cFFFFFFFF" .. "Profile 4 renamed to: " ..
-									"|cFFCC9900" .. EZPcfg.Profile[4].Name .. "|r" .. "|cFFFFFFFF" .. "." .. "|r", 0.4, 0.8, 0.4)
+									"EzPoison: "
+										.. "|cFFFFFFFF"
+										.. "Profile 4 renamed to: "
+										.. "|cFFCC9900"
+										.. EZPcfg.Profile[4].Name
+										.. "|r"
+										.. "|cFFFFFFFF"
+										.. "."
+										.. "|r",
+									0.4,
+									0.8,
+									0.4
+								)
 								-- 刷新菜单以显示新名称
 								EZP:updateProfileName(4, value)
 							end,
@@ -1225,27 +1367,50 @@ function EZP:ConfigFubar()
 					order = 5,
 					args = {
 						Profiletoggle = {
-							type = 'toggle',
+							type = "toggle",
 							name = "启用",
 							desc = "启用此配置文件",
-							get = function() return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 5 end,
-							set = function() EZP:SetProfile(5) end,
+							get = function()
+								return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 5
+							end,
+							set = function()
+								EZP:SetProfile(5)
+							end,
 							order = 1,
 						},
 						Profileuse = {
-							type = 'text',
+							type = "text",
 							name = "重命名",
 							desc = "重命名此配置文件",
-							get = function() local p = EZPcfg.Profile and EZPcfg.Profile[5]; return p and p.Name end,
+							get = function()
+								local p = EZPcfg.Profile and EZPcfg.Profile[5]
+								return p and p.Name
+							end,
 							set = function(value)
-								if not value or value == "" then value = "方案 5" end
-								if not EZPcfg.Profile then EZPcfg.Profile = {} end
-								if not EZPcfg.Profile[5] then EZPcfg.Profile[5] = { MainHand = 0, OffHand = 0, Name = "方案 5" } end
+								if not value or value == "" then
+									value = "方案 5"
+								end
+								if not EZPcfg.Profile then
+									EZPcfg.Profile = {}
+								end
+								if not EZPcfg.Profile[5] then
+									EZPcfg.Profile[5] = { MainHand = 0, OffHand = 0, Name = "方案 5" }
+								end
 								EZPcfg.Profile[5].Name = value
 								DEFAULT_CHAT_FRAME:AddMessage(
-									"EzPoison: " ..
-									"|cFFFFFFFF" .. "Profile 5 renamed to: " ..
-									"|cFFCC9900" .. EZPcfg.Profile[5].Name .. "|r" .. "|cFFFFFFFF" .. "." .. "|r", 0.4, 0.8, 0.4)
+									"EzPoison: "
+										.. "|cFFFFFFFF"
+										.. "Profile 5 renamed to: "
+										.. "|cFFCC9900"
+										.. EZPcfg.Profile[5].Name
+										.. "|r"
+										.. "|cFFFFFFFF"
+										.. "."
+										.. "|r",
+									0.4,
+									0.8,
+									0.4
+								)
 								-- 刷新菜单以显示新名称
 								EZP:updateProfileName(5, value)
 							end,
@@ -1261,27 +1426,50 @@ function EZP:ConfigFubar()
 					order = 6,
 					args = {
 						Profiletoggle = {
-							type = 'toggle',
+							type = "toggle",
 							name = "启用",
 							desc = "启用此配置文件",
-							get = function() return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 6 end,
-							set = function() EZP:SetProfile(6) end,
+							get = function()
+								return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 6
+							end,
+							set = function()
+								EZP:SetProfile(6)
+							end,
 							order = 1,
 						},
 						Profileuse = {
-							type = 'text',
+							type = "text",
 							name = "重命名",
 							desc = "重命名此配置文件",
-							get = function() local p = EZPcfg.Profile and EZPcfg.Profile[6]; return p and p.Name end,
+							get = function()
+								local p = EZPcfg.Profile and EZPcfg.Profile[6]
+								return p and p.Name
+							end,
 							set = function(value)
-								if not value or value == "" then value = "方案 6" end
-								if not EZPcfg.Profile then EZPcfg.Profile = {} end
-								if not EZPcfg.Profile[6] then EZPcfg.Profile[6] = { MainHand = 0, OffHand = 0, Name = "方案 6" } end
+								if not value or value == "" then
+									value = "方案 6"
+								end
+								if not EZPcfg.Profile then
+									EZPcfg.Profile = {}
+								end
+								if not EZPcfg.Profile[6] then
+									EZPcfg.Profile[6] = { MainHand = 0, OffHand = 0, Name = "方案 6" }
+								end
 								EZPcfg.Profile[6].Name = value
 								DEFAULT_CHAT_FRAME:AddMessage(
-									"EzPoison: " ..
-									"|cFFFFFFFF" .. "Profile 6 renamed to: " ..
-									"|cFFCC9900" .. EZPcfg.Profile[6].Name .. "|r" .. "|cFFFFFFFF" .. "." .. "|r", 0.4, 0.8, 0.4)
+									"EzPoison: "
+										.. "|cFFFFFFFF"
+										.. "Profile 6 renamed to: "
+										.. "|cFFCC9900"
+										.. EZPcfg.Profile[6].Name
+										.. "|r"
+										.. "|cFFFFFFFF"
+										.. "."
+										.. "|r",
+									0.4,
+									0.8,
+									0.4
+								)
 								-- 刷新菜单以显示新名称
 								EZP:updateProfileName(6, value)
 							end,
@@ -1297,27 +1485,50 @@ function EZP:ConfigFubar()
 					order = 7,
 					args = {
 						Profiletoggle = {
-							type = 'toggle',
+							type = "toggle",
 							name = "启用",
 							desc = "启用此配置文件",
-							get = function() return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 7 end,
-							set = function() EZP:SetProfile(7) end,
+							get = function()
+								return EZPcfg.CurrentProfile and EZPcfg.CurrentProfile == 7
+							end,
+							set = function()
+								EZP:SetProfile(7)
+							end,
 							order = 1,
 						},
 						Profileuse = {
-							type = 'text',
+							type = "text",
 							name = "重命名",
 							desc = "重命名此配置文件",
-							get = function() local p = EZPcfg.Profile and EZPcfg.Profile[7]; return p and p.Name end,
+							get = function()
+								local p = EZPcfg.Profile and EZPcfg.Profile[7]
+								return p and p.Name
+							end,
 							set = function(value)
-								if not value or value == "" then value = "方案 7" end
-								if not EZPcfg.Profile then EZPcfg.Profile = {} end
-								if not EZPcfg.Profile[7] then EZPcfg.Profile[7] = { MainHand = 0, OffHand = 0, Name = "方案 7" } end
+								if not value or value == "" then
+									value = "方案 7"
+								end
+								if not EZPcfg.Profile then
+									EZPcfg.Profile = {}
+								end
+								if not EZPcfg.Profile[7] then
+									EZPcfg.Profile[7] = { MainHand = 0, OffHand = 0, Name = "方案 7" }
+								end
 								EZPcfg.Profile[7].Name = value
 								DEFAULT_CHAT_FRAME:AddMessage(
-									"EzPoison: " ..
-									"|cFFFFFFFF" .. "Profile 7 renamed to: " ..
-									"|cFFCC9900" .. EZPcfg.Profile[7].Name .. "|r" .. "|cFFFFFFFF" .. "." .. "|r", 0.4, 0.8, 0.4)
+									"EzPoison: "
+										.. "|cFFFFFFFF"
+										.. "Profile 7 renamed to: "
+										.. "|cFFCC9900"
+										.. EZPcfg.Profile[7].Name
+										.. "|r"
+										.. "|cFFFFFFFF"
+										.. "."
+										.. "|r",
+									0.4,
+									0.8,
+									0.4
+								)
 								-- 刷新菜单以显示新名称
 								EZP:updateProfileName(7, value)
 							end,
@@ -1342,7 +1553,7 @@ function EZP:ConfigFubar()
 					order = 8,
 				},
 				fadeInactive = {
-					type = 'toggle',
+					type = "toggle",
 					name = "未激活褪色",
 					desc = "当未检测到武器磨刀石/毒药时，按钮是否褪色显示",
 					get = function()
@@ -1355,9 +1566,9 @@ function EZP:ConfigFubar()
 					order = 9,
 				},
 				leftWarn = {
-					type='toggle',
-					name="时长/次数不足文字提示",
-					desc="激活的毒药/磨刀石次数或时长不足时出现文字提示",
+					type = "toggle",
+					name = "时长/次数不足文字提示",
+					desc = "激活的毒药/磨刀石次数或时长不足时出现文字提示",
 					get = function()
 						return EZPcfg.LeftWarn == 1
 					end,
@@ -1368,7 +1579,7 @@ function EZP:ConfigFubar()
 					order = 10,
 				},
 				lockPosition = {
-					type = 'toggle',
+					type = "toggle",
 					name = "锁定位置",
 					desc = "锁定窗口位置，锁定后窗口可点击穿透，但主副手按钮仍可正常交互",
 					get = function()
@@ -1381,7 +1592,7 @@ function EZP:ConfigFubar()
 					order = 11,
 				},
 				apply = {
-					type = 'toggle',
+					type = "toggle",
 					name = "重置位置",
 					desc = "重置窗口位置和缩放比例",
 					get = function() end,
@@ -1395,7 +1606,13 @@ function EZP:ConfigFubar()
 							frame:SetScale(EZPcfg.Scale)
 							frame:ClearAllPoints()
 							-- 使用基准位置除以缩放值（缩放为1时就是基准位置）
-							frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", EZPcfg.PosX / EZPcfg.Scale, EZPcfg.PosY / EZPcfg.Scale)
+							frame:SetPoint(
+								"TOPLEFT",
+								UIParent,
+								"TOPLEFT",
+								EZPcfg.PosX / EZPcfg.Scale,
+								EZPcfg.PosY / EZPcfg.Scale
+							)
 							if not frame:IsVisible() then
 								frame:Show()
 							end
@@ -1412,7 +1629,7 @@ end
 
 function EZP:UpdateTexture()
 	EZP.Work.slotInfo[1], EZP.Work.slotInfo[2], EZP.Work.slotInfo[3], EZP.Work.slotInfo[4], EZP.Work.slotInfo[5], EZP.Work.slotInfo[6] =
-			EZP.GetWeaponEnchantInfo()
+		EZP.GetWeaponEnchantInfo()
 
 	if EZP.Work.slotInfo[1] then
 		EZP.Work.ID = UIDropDownMenu_GetSelectedID(EZP.ConfigFrame.MainHand.BorderDropdown) - 1
@@ -1444,7 +1661,13 @@ function EZP:UpdateTexture()
 				if string.find(lowerText, gsub(string.lower(EZP.Work.Poison[EZP.Work.ID]), "-", "")) then
 					EZP.ConfigFrame.MainHand:SetAlpha(1)
 
-					if EZPcfg.LeftWarn == 1 and ((EZP.Work.slotInfo[2] and EZP.Work.slotInfo[2] < 300000) or (EZP.Work.slotInfo[3] and EZP.Work.slotInfo[3] < 35)) then
+					if
+						EZPcfg.LeftWarn == 1
+						and (
+							(EZP.Work.slotInfo[2] and EZP.Work.slotInfo[2] < 300000)
+							or (EZP.Work.slotInfo[3] and EZP.Work.slotInfo[3] < 35)
+						)
+					then
 						EZP.ConfigFrame.MainHand.Background:SetVertexColor(1, 0, 0, 0.8)
 						EZP.ConfigFrame.MainHand.Count:SetText(EZP.Work.slotInfo[3])
 						if EZP.Work.slotInfo[3] > 30 then
@@ -1570,57 +1793,63 @@ function EZP:UpdateTexture()
 					EZP.ConfigFrame.OffHand.Count:SetText("")
 				end
 			else
-			-- if EZP.Work.ID == 9 then -- 磨刀石
-			-- 	if string.find(lowerText, "磨快") then
-			-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
-			-- 		timeleftWarn(lowerText, "OffHand")
-			-- 		break
-			-- 	end
-			-- elseif EZP.Work.ID == 10 then -- 平衡石
-			-- 	if string.find(lowerText, "增重") then
-			-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
-			-- 		timeleftWarn(lowerText, "OffHand")
-			-- 		break
-			-- 	end
-			-- elseif EZP.Work.ID == 11 then -- 元素磨刀石
-			-- 	if string.find(lowerText, "致命一击 ") then
-			-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
-			-- 		timeleftWarn(lowerText, "OffHand")
-			-- 		break
-			-- 	end
-			-- elseif EZP.Work.ID == 12 then -- 神圣磨刀石
-			-- 	if string.find(lowerText, "+100 攻击强度vs亡灵") then
-			-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
-			-- 		timeleftWarn(lowerText, "OffHand")
-			-- 		break
-			-- 	end
-			-- 	-- elseif EZP.Work.ID == 8 then
-			-- 	-- 	if string.find(lowerText, '^（%d+分钟） %(%d+次%)$') then
-			-- 	-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
-			-- 	-- 		break
-			-- 	-- 	end
-			-- elseif EZP.Work.ID == 13 then -- 卓越巫师之油
-			-- 	if string.find(lowerText, "卓越巫师之油") then
-			-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
-			-- 		timeleftWarn(lowerText, "OffHand")
-			-- 		break
-			-- 	end
-			-- elseif EZP.Work.ID == 14 then -- 卓越法力之油
-			-- 	if string.find(lowerText, "卓越法力之油") then
-			-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
-			-- 		timeleftWarn(lowerText, "OffHand")
-			-- 		break
-			-- 	end
-			-- elseif EZP.Work.ID == 15 then -- 神圣巫师之油
-			-- 	if string.find(lowerText, "+60 法术伤害vs亡灵") then
-			-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
-			-- 		timeleftWarn(lowerText, "OffHand")
-			-- 		break
-			-- 	end
-			-- else
+				-- if EZP.Work.ID == 9 then -- 磨刀石
+				-- 	if string.find(lowerText, "磨快") then
+				-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
+				-- 		timeleftWarn(lowerText, "OffHand")
+				-- 		break
+				-- 	end
+				-- elseif EZP.Work.ID == 10 then -- 平衡石
+				-- 	if string.find(lowerText, "增重") then
+				-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
+				-- 		timeleftWarn(lowerText, "OffHand")
+				-- 		break
+				-- 	end
+				-- elseif EZP.Work.ID == 11 then -- 元素磨刀石
+				-- 	if string.find(lowerText, "致命一击 ") then
+				-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
+				-- 		timeleftWarn(lowerText, "OffHand")
+				-- 		break
+				-- 	end
+				-- elseif EZP.Work.ID == 12 then -- 神圣磨刀石
+				-- 	if string.find(lowerText, "+100 攻击强度vs亡灵") then
+				-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
+				-- 		timeleftWarn(lowerText, "OffHand")
+				-- 		break
+				-- 	end
+				-- 	-- elseif EZP.Work.ID == 8 then
+				-- 	-- 	if string.find(lowerText, '^（%d+分钟） %(%d+次%)$') then
+				-- 	-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
+				-- 	-- 		break
+				-- 	-- 	end
+				-- elseif EZP.Work.ID == 13 then -- 卓越巫师之油
+				-- 	if string.find(lowerText, "卓越巫师之油") then
+				-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
+				-- 		timeleftWarn(lowerText, "OffHand")
+				-- 		break
+				-- 	end
+				-- elseif EZP.Work.ID == 14 then -- 卓越法力之油
+				-- 	if string.find(lowerText, "卓越法力之油") then
+				-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
+				-- 		timeleftWarn(lowerText, "OffHand")
+				-- 		break
+				-- 	end
+				-- elseif EZP.Work.ID == 15 then -- 神圣巫师之油
+				-- 	if string.find(lowerText, "+60 法术伤害vs亡灵") then
+				-- 		EZP.ConfigFrame.OffHand:SetAlpha(1)
+				-- 		timeleftWarn(lowerText, "OffHand")
+				-- 		break
+				-- 	end
+				-- else
 				if string.find(lowerText, gsub(string.lower(EZP.Work.Poison[EZP.Work.ID]), "-", "")) then
 					EZP.ConfigFrame.OffHand:SetAlpha(1)
-					if EZPcfg.LeftWarn == 1 and ((EZP.Work.slotInfo[5] and EZP.Work.slotInfo[5] < 300000) or (EZP.Work.slotInfo[6] and EZP.Work.slotInfo[6] < 35)) then
+					if
+						EZPcfg.LeftWarn == 1
+						and (
+							(EZP.Work.slotInfo[5] and EZP.Work.slotInfo[5] < 300000)
+							or (EZP.Work.slotInfo[6] and EZP.Work.slotInfo[6] < 35)
+						)
+					then
 						EZP.ConfigFrame.OffHand.Background:SetVertexColor(1, 0, 0, 0.8)
 						EZP.ConfigFrame.OffHand.Count:SetText(EZP.Work.slotInfo[6])
 						if EZP.Work.slotInfo[6] > 30 then
@@ -1654,7 +1883,9 @@ function EZP:UpdateTexture()
 end
 
 function EZP:UpdatePoisonCount()
-	if not EzPoison.loaded or table.getn(usableItems) == 0 then return end
+	if not EzPoison.loaded or table.getn(usableItems) == 0 then
+		return
+	end
 	-- MainHand
 	local countPoison, countPoisonOH = 0, 0
 	local id, idOH = EZP:GetInventoryID("MH"), EZP:GetInventoryID("OH")
@@ -1674,7 +1905,9 @@ function EZP:UpdatePoisonCount()
 				for j = 1, bagSize do
 					local _, itemCount = GetContainerItemInfo(i, j)
 					if itemCount then
-						if itemCount < 0 then itemCount = itemCount * -1 end
+						if itemCount < 0 then
+							itemCount = itemCount * -1
+						end
 						local itemLink = GetContainerItemLink(i, j)
 						if itemLink then
 							local itemName = gsub(string.lower(gsub(itemLink, "^.*%[(.*)%].*$", "%1")), "-", "")
@@ -1728,8 +1961,8 @@ function EZP:UpdatePoisonCount()
 end
 
 function EZP:GetInventoryID(hand)
-	local offhandLevelDown = hand == 'OH' and
-			UIDropDownMenu_GetSelectedID(EZPOffHandDD) == UIDropDownMenu_GetSelectedID(EZPMainHandDD)
+	local offhandLevelDown = hand == "OH"
+		and UIDropDownMenu_GetSelectedID(EZPOffHandDD) == UIDropDownMenu_GetSelectedID(EZPMainHandDD)
 	if hand then
 		local H = 0
 		if hand == "MH" then
@@ -1990,7 +2223,10 @@ function EZP:GetInventoryID(hand)
 		if H == 8 then
 			for i = 0, 4 do
 				for j = 1, 36 do
-					if GetContainerItemInfo(i, j) and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "煽动毒药" then
+					if
+						GetContainerItemInfo(i, j)
+						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "煽动毒药"
+					then
 						return { i, j, "", 65032, H - 1 }
 					end
 				end
@@ -2025,7 +2261,10 @@ function EZP:GetInventoryID(hand)
 		if H == 10 then
 			for i = 0, 4 do
 				for j = 1, 36 do
-					if GetContainerItemInfo(i, j) and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "致密磨刀石" then
+					if
+						GetContainerItemInfo(i, j)
+						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "致密磨刀石"
+					then
 						return { i, j, "", 12404, H - 1 }
 					end
 				end
@@ -2036,7 +2275,10 @@ function EZP:GetInventoryID(hand)
 		if H == 11 then
 			for i = 0, 4 do
 				for j = 1, 36 do
-					if GetContainerItemInfo(i, j) and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "致密平衡石" then
+					if
+						GetContainerItemInfo(i, j)
+						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "致密平衡石"
+					then
 						return { i, j, "", 12643, H - 1 }
 					end
 				end
@@ -2047,7 +2289,10 @@ function EZP:GetInventoryID(hand)
 		if H == 12 then
 			for i = 0, 4 do
 				for j = 1, 36 do
-					if GetContainerItemInfo(i, j) and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "元素磨刀石" then
+					if
+						GetContainerItemInfo(i, j)
+						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "元素磨刀石"
+					then
 						return { i, j, "", 18262, H - 1 }
 					end
 				end
@@ -2058,7 +2303,10 @@ function EZP:GetInventoryID(hand)
 		if H == 13 then
 			for i = 0, 4 do
 				for j = 1, 36 do
-					if GetContainerItemInfo(i, j) and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "神圣磨刀石" then
+					if
+						GetContainerItemInfo(i, j)
+						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "神圣磨刀石"
+					then
 						return { i, j, "", 23122, H - 1 }
 					end
 				end
@@ -2069,7 +2317,10 @@ function EZP:GetInventoryID(hand)
 		if H == 14 then
 			for i = 0, 4 do
 				for j = 1, 36 do
-					if GetContainerItemInfo(i, j) and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "卓越巫师之油" then
+					if
+						GetContainerItemInfo(i, j)
+						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "卓越巫师之油"
+					then
 						return { i, j, "", 20749, H - 1 }
 					end
 				end
@@ -2080,7 +2331,10 @@ function EZP:GetInventoryID(hand)
 		if H == 15 then
 			for i = 0, 4 do
 				for j = 1, 36 do
-					if GetContainerItemInfo(i, j) and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "卓越法力之油" then
+					if
+						GetContainerItemInfo(i, j)
+						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "卓越法力之油"
+					then
 						return { i, j, "", 20748, H - 1 }
 					end
 				end
@@ -2091,7 +2345,10 @@ function EZP:GetInventoryID(hand)
 		if H == 16 then
 			for i = 0, 4 do
 				for j = 1, 36 do
-					if GetContainerItemInfo(i, j) and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "神圣巫师之油" then
+					if
+						GetContainerItemInfo(i, j)
+						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "神圣巫师之油"
+					then
 						return { i, j, "", 23123, H - 1 }
 					end
 				end
@@ -2108,8 +2365,12 @@ function EZP:ApplyPoisen(hand)
 	if hand and not EZP.Work.iSCasting then
 		if hand == "OH" and not GetInventoryItemTexture("player", 17) then
 			-- 没有副手
-			DEFAULT_CHAT_FRAME:AddMessage("EzPoison: " .. "|cFFCC9900" .. "OffHand " ..
-					"|r" .. "|cFFFFFFFF" .. "未装备副手。" .. "|r", 0.4, 0.8, 0.4)
+			DEFAULT_CHAT_FRAME:AddMessage(
+				"EzPoison: " .. "|cFFCC9900" .. "OffHand " .. "|r" .. "|cFFFFFFFF" .. "未装备副手。" .. "|r",
+				0.4,
+				0.8,
+				0.4
+			)
 			return
 		end
 
@@ -2144,18 +2405,42 @@ function EZP:ApplyPoisen(hand)
 			end
 
 			local itemName
-		if usingID and usingID >= 2 and usingID <= poisonsCount + 1 then
-			itemName = EZP.Work.Poison[usingID - 1] or '毒药/磨刀石/油'
-		else
-			itemName = '毒药/磨刀石/油'
-		end
+			if usingID and usingID >= 2 and usingID <= poisonsCount + 1 then
+				itemName = EZP.Work.Poison[usingID - 1] or "毒药/磨刀石/油"
+			else
+				itemName = "毒药/磨刀石/油"
+			end
 
 			if hand == "MH" and UIDropDownMenu_GetSelectedID(EZP.ConfigFrame.MainHand.BorderDropdown) ~= 1 then
-				DEFAULT_CHAT_FRAME:AddMessage("EzPoison: " .. "|cFFCC9900" .. "MainHand " ..
-					"|r" .. "|cFFFFFFFF" .. "未发现" .. itemName .. "。" .. "|r", 0.4, 0.8, 0.4)
+				DEFAULT_CHAT_FRAME:AddMessage(
+					"EzPoison: "
+						.. "|cFFCC9900"
+						.. "MainHand "
+						.. "|r"
+						.. "|cFFFFFFFF"
+						.. "未发现"
+						.. itemName
+						.. "。"
+						.. "|r",
+					0.4,
+					0.8,
+					0.4
+				)
 			elseif hand == "OH" and UIDropDownMenu_GetSelectedID(EZP.ConfigFrame.OffHand.BorderDropdown) ~= 1 then
-				DEFAULT_CHAT_FRAME:AddMessage("EzPoison: " .. "|cFFCC9900" .. "OffHand " ..
-					"|r" .. "|cFFFFFFFF" .. "未发现" .. itemName .. "。" .. "|r", 0.4, 0.8, 0.4)
+				DEFAULT_CHAT_FRAME:AddMessage(
+					"EzPoison: "
+						.. "|cFFCC9900"
+						.. "OffHand "
+						.. "|r"
+						.. "|cFFFFFFFF"
+						.. "未发现"
+						.. itemName
+						.. "。"
+						.. "|r",
+					0.4,
+					0.8,
+					0.4
+				)
 			end
 		end
 	end
@@ -2174,7 +2459,9 @@ function EZP:SaveProfiles()
 	local MH = UIDropDownMenu_GetSelectedID(EZP.ConfigFrame.MainHand.BorderDropdown)
 	local OH = UIDropDownMenu_GetSelectedID(EZP.ConfigFrame.OffHand.BorderDropdown)
 
-	if not EZPcfg.Profile then EZPcfg.Profile = {} end
+	if not EZPcfg.Profile then
+		EZPcfg.Profile = {}
+	end
 	if not EZPcfg.CurrentProfile or EZPcfg.CurrentProfile < 1 or EZPcfg.CurrentProfile > 7 then
 		EZPcfg.CurrentProfile = 1
 	end
@@ -2198,7 +2485,9 @@ function EZP:SaveProfiles()
 end
 
 function EZP:SetProfile(profileNum)
-	if profileNum then EZPcfg.CurrentProfile = profileNum end
+	if profileNum then
+		EZPcfg.CurrentProfile = profileNum
+	end
 
 	if not EZPcfg.CurrentProfile or EZPcfg.CurrentProfile < 1 or EZPcfg.CurrentProfile > 7 then
 		EZPcfg.CurrentProfile = 1
@@ -2211,7 +2500,8 @@ function EZP:SetProfile(profileNum)
 		end
 	end
 	EZP.ConfigFrame.ProfileButton[EZPcfg.CurrentProfile]:SetNormalTexture(
-		"Interface\\AddOns\\EzPoison\\Media\\buttonDselected")
+		"Interface\\AddOns\\EzPoison\\Media\\buttonDselected"
+	)
 
 	local profile = EZPcfg.Profile[EZPcfg.CurrentProfile]
 	if profile then
@@ -2285,76 +2575,80 @@ end
 --additonal feature/ hooking temp-enchant OnUpdate function
 function EZP:BuffFrame_Enchant_OnUpdate(elapsed)
 	local hasMainHandEnchant, mainHandExpiration, mainHandCharges, hasOffHandEnchant, offHandExpiration, offHandCharges =
-			GetWeaponEnchantInfo();
+		GetWeaponEnchantInfo()
 
 	-- No enchants, kick out early
-	if (not hasMainHandEnchant and not hasOffHandEnchant) then
-		TempEnchant1:Hide();
-		TempEnchant1Duration:Hide();
-		TempEnchant2:Hide();
-		TempEnchant2Duration:Hide();
-		BuffFrame:SetPoint("TOPRIGHT", "TemporaryEnchantFrame", "TOPRIGHT", 0, 0);
-		return;
+	if not hasMainHandEnchant and not hasOffHandEnchant then
+		TempEnchant1:Hide()
+		TempEnchant1Duration:Hide()
+		TempEnchant2:Hide()
+		TempEnchant2Duration:Hide()
+		BuffFrame:SetPoint("TOPRIGHT", "TemporaryEnchantFrame", "TOPRIGHT", 0, 0)
+		return
 	end
 	-- Has enchants
-	local enchantButton;
-	local textureName;
-	local buffAlphaValue;
-	local enchantIndex = 0;
-	if (hasOffHandEnchant) then
-		enchantIndex = enchantIndex + 1;
-		textureName = GetInventoryItemTexture("player", 17);
-		TempEnchant1:SetID(17);
-		TempEnchant1Icon:SetTexture(textureName);
-		TempEnchant1:Show();
-		hasEnchant = 1;
+	local enchantButton
+	local textureName
+	local buffAlphaValue
+	local enchantIndex = 0
+	if hasOffHandEnchant then
+		enchantIndex = enchantIndex + 1
+		textureName = GetInventoryItemTexture("player", 17)
+		TempEnchant1:SetID(17)
+		TempEnchant1Icon:SetTexture(textureName)
+		TempEnchant1:Show()
+		hasEnchant = 1
 
 		-- Show buff durations if necessary
-		if (offHandExpiration) then
-			offHandExpiration = offHandExpiration / 1000;
+		if offHandExpiration then
+			offHandExpiration = offHandExpiration / 1000
 		end
-		if offHandCharges and offHandCharges > 0 then getglobal("TempEnchant1" .. "Count"):SetText(offHandCharges) end
-		BuffFrame_UpdateDuration(TempEnchant1, offHandExpiration);
+		if offHandCharges and offHandCharges > 0 then
+			getglobal("TempEnchant1" .. "Count"):SetText(offHandCharges)
+		end
+		BuffFrame_UpdateDuration(TempEnchant1, offHandExpiration)
 
 		-- Handle flashing
-		if (offHandExpiration and offHandExpiration < BUFF_WARNING_TIME) then
-			TempEnchant1:SetAlpha(BUFF_ALPHA_VALUE);
+		if offHandExpiration and offHandExpiration < BUFF_WARNING_TIME then
+			TempEnchant1:SetAlpha(BUFF_ALPHA_VALUE)
 		else
-			TempEnchant1:SetAlpha(1.0);
+			TempEnchant1:SetAlpha(1.0)
 		end
 	end
-	if (hasMainHandEnchant) then
-		enchantIndex = enchantIndex + 1;
-		enchantButton = getglobal("TempEnchant" .. enchantIndex);
-		textureName = GetInventoryItemTexture("player", 16);
-		enchantButton:SetID(16);
-		getglobal(enchantButton:GetName() .. "Icon"):SetTexture(textureName);
-		enchantButton:Show();
-		hasEnchant = 1;
+	if hasMainHandEnchant then
+		enchantIndex = enchantIndex + 1
+		enchantButton = getglobal("TempEnchant" .. enchantIndex)
+		textureName = GetInventoryItemTexture("player", 16)
+		enchantButton:SetID(16)
+		getglobal(enchantButton:GetName() .. "Icon"):SetTexture(textureName)
+		enchantButton:Show()
+		hasEnchant = 1
 
 		-- Show buff durations if necessary
-		if (mainHandExpiration) then
-			mainHandExpiration = mainHandExpiration / 1000;
+		if mainHandExpiration then
+			mainHandExpiration = mainHandExpiration / 1000
 		end
-		if mainHandCharges and mainHandCharges > 0 then getglobal("TempEnchant2" .. "Count"):SetText(mainHandCharges) end
-		BuffFrame_UpdateDuration(enchantButton, mainHandExpiration);
+		if mainHandCharges and mainHandCharges > 0 then
+			getglobal("TempEnchant2" .. "Count"):SetText(mainHandCharges)
+		end
+		BuffFrame_UpdateDuration(enchantButton, mainHandExpiration)
 
 		-- Handle flashing
-		if (mainHandExpiration and mainHandExpiration < BUFF_WARNING_TIME) then
-			enchantButton:SetAlpha(BUFF_ALPHA_VALUE);
+		if mainHandExpiration and mainHandExpiration < BUFF_WARNING_TIME then
+			enchantButton:SetAlpha(BUFF_ALPHA_VALUE)
 		else
-			enchantButton:SetAlpha(1.0);
+			enchantButton:SetAlpha(1.0)
 		end
 	end
 	--Hide unused enchants
 	for i = enchantIndex + 1, 2 do
-		getglobal("TempEnchant" .. i):Hide();
-		getglobal("TempEnchant" .. i .. "Duration"):Hide();
+		getglobal("TempEnchant" .. i):Hide()
+		getglobal("TempEnchant" .. i .. "Duration"):Hide()
 	end
 
 	-- Position buff frame
-	TemporaryEnchantFrame:SetWidth(enchantIndex * 32);
-	BuffFrame:SetPoint("TOPRIGHT", "TemporaryEnchantFrame", "TOPLEFT", -5, 0);
+	TemporaryEnchantFrame:SetWidth(enchantIndex * 32)
+	BuffFrame:SetPoint("TOPRIGHT", "TemporaryEnchantFrame", "TOPLEFT", -5, 0)
 end
 
 BuffFrame_Enchant_OnUpdate = EZP.BuffFrame_Enchant_OnUpdate
@@ -2408,7 +2702,12 @@ function EzPoisonPromt(arg1)
 			EZPcfg.PosX = x
 			EZPcfg.PosY = -y -- 注意：Y坐标需要取负值，因为使用的是TOPLEFT锚点
 			EZP:ApplyPosition()
-			DEFAULT_CHAT_FRAME:AddMessage("EzPoison: 窗口位置已设置为 (" .. x .. ", " .. y .. ")", 0.4, 0.8, 0.4)
+			DEFAULT_CHAT_FRAME:AddMessage(
+				"EzPoison: 窗口位置已设置为 (" .. x .. ", " .. y .. ")",
+				0.4,
+				0.8,
+				0.4
+			)
 		else
 			DEFAULT_CHAT_FRAME:AddMessage("EzPoison: 命令参数错误 (例: /ezpoison pos 100,100)", 1, 0, 0)
 		end
@@ -2468,26 +2767,32 @@ function EzPoisonPromt(arg1)
 		if EZP.ConfigFrame:IsVisible() then
 			EZP.ConfigFrame:Hide()
 		else
-			EZP:UpdateTexture(); EZP.ConfigFrame:Show()
+			EZP:UpdateTexture()
+			EZP.ConfigFrame:Show()
 		end
 	end
 end
 
-function EzPoisonProfile(num) EZP:SetProfile(num) end
+function EzPoisonProfile(num)
+	EZP:SetProfile(num)
+end
 
-function EzPoisonApply() EZP:AutoApplyPoison() end
+function EzPoisonApply()
+	EZP:AutoApplyPoison()
+end
 
 function EzPoisonToggle()
 	if EZP.ConfigFrame:IsVisible() then
 		EZP.ConfigFrame:Hide()
 	else
-		EZP:UpdateTexture(); EZP.ConfigFrame:Show()
+		EZP:UpdateTexture()
+		EZP.ConfigFrame:Show()
 	end
 end
 
 -- binding list
 BINDING_HEADER_HEAD = "EzPoison"
 
-SlashCmdList['EZPOISON'] = EzPoisonPromt
-SLASH_EZPOISON1 = '/ezpoison'
-SLASH_EZPOISON2 = '/EzPoison'
+SlashCmdList["EZPOISON"] = EzPoisonPromt
+SLASH_EZPOISON1 = "/ezpoison"
+SLASH_EZPOISON2 = "/EzPoison"
