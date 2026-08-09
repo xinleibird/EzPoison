@@ -144,7 +144,9 @@ local function ReadPoisonsFromTradeSkill()
 			if CreateMerchantButton then
 				CreateMerchantButton()
 			end
-			UpdateBuyerFrame()
+			if UpdateBuyerFrame then
+				UpdateBuyerFrame()
+			end
 		end
 	else
 		if EZPBuyer.readRetryCount < 3 then
