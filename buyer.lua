@@ -148,7 +148,17 @@ local function ReadPoisonsFromTradeSkill()
         end
     end
 
-    savePoisonData(EZPBuyer.PoisonData)
+    local _count = table.getn(EZPBuyer.PoisonData)
+    if _count > 0 then
+        savePoisonData(EZPBuyer.PoisonData)
+    else
+        local cached = getPoisionData()
+        if cached and table.getn(cached) > 0 then
+            EZPBuyer.PoisonData = cached
+        end
+        DEFAULT_CHAT_FRAME:AddMessage(
+            "EzPoison: |cFFFFFF00未读取到毒药数据，请确认\"消耗品\"分类已展开|r", 1, 1, 0)
+    end
 end
 
 -- 获取已学会的毒药列表
