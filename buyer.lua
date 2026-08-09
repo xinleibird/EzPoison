@@ -58,16 +58,15 @@ local function OpenPoisonTradeSkill()
 end
 
 -- 从专业技能界面读取毒药信息
+EZPBuyer.readRetryCount = 0
 local function ReadPoisonsFromTradeSkill()
-    -- print('ReadPoisonsFromTradeSkill')
     -- 检查是否是毒药专业技能
     local tradeSkillName = GetTradeSkillLine()
     if not tradeSkillName or not string.find(tradeSkillName, "毒药") then
-        -- -- 如果不是毒药专业技能，尝试打开它
-        -- if OpenPoisonTradeSkill() then
-        --     -- 等待界面打开后重新检查
-        --     return false
-        -- end
+        if EZPBuyer.readRetryCount < 3 then
+            EZPBuyer.readRetryCount = EZPBuyer.readRetryCount + 1
+            delayCall(ReadPoisonsFromTradeSkill, 0.3)
+        end
         return false
     end
 
@@ -80,25 +79,19 @@ local function ReadPoisonsFromTradeSkill()
 
     for i = 1, numTradeSkills do
         local skillName, skillType, numAvailable, isExpanded = GetTradeSkillInfo(i)
-        -- DEFAULT_CHAT_FRAME:AddMessage(skillName..', type='..(skillType or 'notype'))
         if not skillName then
             break
         end
 
-        -- 检查是否是分类标题
         if skillType == "header" then
-            -- 检查是否是"消耗品"分类
             if string.find(skillName, "消耗品") or string.find(skillName, "Consumables") then
                 inConsumablesCategory = true
                 currentCategory = skillName
             else
                 inConsumablesCategory = false
             end
-            -- elseif skillType == "optimal" or skillType == "medium" or skillType == "trivial" then
         elseif skillType == "optimal" or skillType == "medium" or skillType == "easy" or skillType == "trivial" then
-            -- 这是一个可制作的物品
             if inConsumablesCategory then
-                -- 读取材料信息
                 local materials = {}
                 local numReagents = GetTradeSkillNumReagents(i)
 
@@ -106,9 +99,6 @@ local function ReadPoisonsFromTradeSkill()
                     local reagentName, reagentTexture, reagentCount, playerReagentCount = GetTradeSkillReagentInfo(i, j)
                     if reagentName then
                         local itemId = nil
-
-                        -- 尝试通过GetTradeSkillReagentItemLink获取物品ID
-                        -- 在1.12中，这个API可能不存在，需要检查
                         local reagentLink = nil
                         if GetTradeSkillReagentItemLink then
                             reagentLink = GetTradeSkillReagentItemLink(i, j)
@@ -119,7 +109,6 @@ local function ReadPoisonsFromTradeSkill()
                             itemId = itemIdStr and tonumber(itemIdStr)
                         end
 
-                        -- 如果获取到了itemId，存储材料信息
                         if itemId then
                             table.insert(materials, {
                                 id = itemId,
@@ -127,7 +116,6 @@ local function ReadPoisonsFromTradeSkill()
                                 name = reagentName,
                             })
                         else
-                            -- 如果无法获取ID，至少存储名称和数量，后续可以通过名称匹配
                             table.insert(materials, {
                                 id = nil,
                                 count = reagentCount or 1,
@@ -137,12 +125,11 @@ local function ReadPoisonsFromTradeSkill()
                     end
                 end
 
-                -- 存储毒药信息，保持专业技能界面中的原始顺序
                 table.insert(EZPBuyer.PoisonData, {
                     name = skillName,
                     materials = materials,
                     tradeSkillIndex = i,
-                    originalIndex = table.getn(EZPBuyer.PoisonData) + 1, -- 保存插入顺序
+                    originalIndex = table.getn(EZPBuyer.PoisonData) + 1,
                 })
             end
         end
@@ -150,14 +137,29 @@ local function ReadPoisonsFromTradeSkill()
 
     local _count = table.getn(EZPBuyer.PoisonData)
     if _count > 0 then
+        EZPBuyer.readRetryCount = 0
         savePoisonData(EZPBuyer.PoisonData)
-    else
-        local cached = getPoisionData()
-        if cached and table.getn(cached) > 0 then
-            EZPBuyer.PoisonData = cached
+        if EZPBuyer.waitingForPoisonData then
+            EZPBuyer.waitingForPoisonData = nil
+            CreateMerchantButton()
+            UpdateBuyerFrame()
         end
-        DEFAULT_CHAT_FRAME:AddMessage(
-            "EzPoison: |cFFFFFF00未读取到毒药数据，请确认\"消耗品\"分类已展开|r", 1, 1, 0)
+    else
+        if EZPBuyer.readRetryCount < 3 then
+            EZPBuyer.readRetryCount = EZPBuyer.readRetryCount + 1
+            delayCall(ReadPoisonsFromTradeSkill, 0.5)
+        else
+            EZPBuyer.readRetryCount = 0
+            local cached = getPoisionData()
+            if cached and table.getn(cached) > 0 then
+                EZPBuyer.PoisonData = cached
+            end
+            DEFAULT_CHAT_FRAME:AddMessage(
+                "EzPoison: |cFFFFFF00未读取到毒药数据，请确认\"消耗品\"分类已展开|r", 1, 1, 0)
+            if EZPBuyer.waitingForPoisonData then
+                EZPBuyer.waitingForPoisonData = nil
+            end
+        end
     end
 end
 
@@ -877,7 +879,13 @@ local function CreateMerchantButton()
         end
 
         if not EZPBuyer.PoisonData or table.getn(EZPBuyer.PoisonData) == 0 then
-            DEFAULT_CHAT_FRAME:AddMessage("EzPoison: |cFFFF0000请打开一次毒药技能以读取信息|r", 1, 0, 0)
+            EZPBuyer.waitingForPoisonData = true
+            if OpenPoisonTradeSkill() then
+                DEFAULT_CHAT_FRAME:AddMessage("EzPoison: 正在打开毒药技能...", 0.4, 0.8, 0.4)
+                return
+            end
+            EZPBuyer.waitingForPoisonData = nil
+            DEFAULT_CHAT_FRAME:AddMessage("EzPoison: |cFFFF0000无法自动打开毒药技能，请手动打开|r", 1, 0, 0)
             return
         end
 
@@ -963,8 +971,7 @@ function EZPBuyer:OnEvent()
     elseif event == "MERCHANT_SHOW" then
         onMerchantShow()
     elseif event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_UPDATE" then
-        -- 专业技能界面打开或更新时，重新读取毒药信息
-        ReadPoisonsFromTradeSkill()
+        delayCall(ReadPoisonsFromTradeSkill, 0.2)
     elseif event == "TRADE_SKILL_CLOSE" then
         -- 专业技能界面关闭时，可以清理数据（可选）
         delayCall(function()
