@@ -631,7 +631,7 @@ function EZP.ConfigFrame:ConfigureUI()
 		end
 	end)
 
-	for i = 1, 8 do
+	for i = 1, 7 do
 		if i == 1 then
 			self.ProfileButton[i] = CreateFrame("Button", nil, self.ProfileButton)
 			self.ProfileButton[i]:SetPoint("BOTTOM", self, "TOPLEFT", 11, 0)
@@ -756,7 +756,7 @@ function EZP.ConfigFrame:ConfigureUI()
 	self.MainHand.Icon:SetHeight(32)
 	self.MainHand.Icon:SetTexture("Interface\\Buttons\\UI-Quickslot-Depress")
 
-	self.MainHand.Background = self:CreateTexture(self, "BACKGROUND")
+	self.MainHand.Background = self:CreateTexture(nil, "BACKGROUND")
 	self.MainHand.Background:SetPoint("CENTER", self.MainHand, "CENTER", 0, 0)
 	self.MainHand.Background:SetWidth(36)
 	self.MainHand.Background:SetHeight(36)
@@ -880,7 +880,7 @@ function EZP.ConfigFrame:ConfigureUI()
 	self.OffHand.Icon:SetHeight(32)
 	self.OffHand.Icon:SetTexture("Interface\\Buttons\\UI-Quickslot-Depress")
 
-	self.OffHand.Background = self:CreateTexture(self, "BACKGROUND")
+	self.OffHand.Background = self:CreateTexture(nil, "BACKGROUND")
 	self.OffHand.Background:SetPoint("CENTER", self.OffHand, "CENTER", 0, 0)
 	self.OffHand.Background:SetWidth(36)
 	self.OffHand.Background:SetHeight(36)
@@ -1628,17 +1628,21 @@ function EZP:ConfigFubar()
 end
 
 function EZP:UpdateTexture()
+	if not EzPoison.loaded or not EZPcfg then
+		return
+	end
 	EZP.Work.slotInfo[1], EZP.Work.slotInfo[2], EZP.Work.slotInfo[3], EZP.Work.slotInfo[4], EZP.Work.slotInfo[5], EZP.Work.slotInfo[6] =
 		EZP.GetWeaponEnchantInfo()
 
 	if EZP.Work.slotInfo[1] then
+		EZP.Work.mainHandActive = nil
 		EZP.Work.ID = UIDropDownMenu_GetSelectedID(EZP.ConfigFrame.MainHand.BorderDropdown) - 1
+		EZP.Parser:SetOwner(UIParent, "ANCHOR_NONE")
+		local hasItem = EZP.Parser:SetInventoryItem("player", 16)
 		for i = 1, 20 do
-			EZP.Parser:SetOwner(UIParent, "ANCHOR_NONE")
-			EZP.Work.ToolTipBuff = EZP.Parser:SetInventoryItem("player", 16)
 			local _line = getglobal(EZP.Parser:GetName() .. "TextLeft" .. i)
 			local _lineText = (_line and _line:GetText()) or nil
-			if not EZP.Work.ToolTipBuff or not _lineText or EZP.Work.ID > poisonsCount or EZP.Work.ID < 1 then
+			if not hasItem or not _lineText or EZP.Work.ID > poisonsCount or EZP.Work.ID < 1 then
 				EZP.Parser:Hide()
 				if EZPcfg.FadeInactive == 1 then
 					EZP.ConfigFrame.MainHand:SetAlpha(0.3)
@@ -1653,12 +1657,12 @@ function EZP:UpdateTexture()
 			local notPoisonCheckResult = checkNotPoisonActive(EZP.Work.ID, lowerText, "MainHand")
 			if notPoisonCheckResult then
 				if notPoisonCheckResult == 2 then
+					EZP.Work.mainHandActive = true
 					break
-				elseif i == 20 then
-					EZP.ConfigFrame.MainHand.Count:SetText("")
 				end
 			else
 				if string.find(lowerText, gsub(string.lower(EZP.Work.Poison[EZP.Work.ID]), "-", "")) then
+					EZP.Work.mainHandActive = true
 					EZP.ConfigFrame.MainHand:SetAlpha(1)
 
 					if
@@ -1759,6 +1763,7 @@ function EZP:UpdateTexture()
 			-- end
 		end
 	else
+		EZP.Work.mainHandActive = nil
 		if EZPcfg.FadeInactive == 1 then
 			EZP.ConfigFrame.MainHand:SetAlpha(0.3)
 		else
@@ -1768,13 +1773,14 @@ function EZP:UpdateTexture()
 	end
 
 	if EZP.Work.slotInfo[4] then
+		EZP.Work.offHandActive = nil
 		EZP.Work.ID = UIDropDownMenu_GetSelectedID(EZP.ConfigFrame.OffHand.BorderDropdown) - 1
+		EZP.Parser:SetOwner(UIParent, "ANCHOR_NONE")
+		local hasItem = EZP.Parser:SetInventoryItem("player", 17)
 		for i = 1, 20 do
-			EZP.Parser:SetOwner(UIParent, "ANCHOR_NONE")
-			EZP.Work.ToolTipBuff = EZP.Parser:SetInventoryItem("player", 17)
 			local _line = getglobal(EZP.Parser:GetName() .. "TextLeft" .. i)
 			local _lineText = (_line and _line:GetText()) or nil
-			if not EZP.Work.ToolTipBuff or not _lineText or EZP.Work.ID > poisonsCount or EZP.Work.ID < 1 then
+			if not hasItem or not _lineText or EZP.Work.ID > poisonsCount or EZP.Work.ID < 1 then
 				EZP.Parser:Hide()
 				if EZPcfg.FadeInactive == 1 then
 					EZP.ConfigFrame.OffHand:SetAlpha(0.3)
@@ -1788,9 +1794,8 @@ function EZP:UpdateTexture()
 			local notPoisonCheckResult = checkNotPoisonActive(EZP.Work.ID, lowerText, "OffHand")
 			if notPoisonCheckResult then
 				if notPoisonCheckResult == 2 then
+					EZP.Work.offHandActive = true
 					break
-				elseif i == 20 then
-					EZP.ConfigFrame.OffHand.Count:SetText("")
 				end
 			else
 				-- if EZP.Work.ID == 9 then -- 磨刀石
@@ -1842,6 +1847,7 @@ function EZP:UpdateTexture()
 				-- 	end
 				-- else
 				if string.find(lowerText, gsub(string.lower(EZP.Work.Poison[EZP.Work.ID]), "-", "")) then
+					EZP.Work.offHandActive = true
 					EZP.ConfigFrame.OffHand:SetAlpha(1)
 					if
 						EZPcfg.LeftWarn == 1
@@ -1871,6 +1877,7 @@ function EZP:UpdateTexture()
 			end
 		end
 	else
+		EZP.Work.offHandActive = nil
 		if EZPcfg.FadeInactive == 1 then
 			EZP.ConfigFrame.OffHand:SetAlpha(0.3)
 		else
@@ -1905,9 +1912,6 @@ function EZP:UpdatePoisonCount()
 				for j = 1, bagSize do
 					local _, itemCount = GetContainerItemInfo(i, j)
 					if itemCount then
-						if itemCount < 0 then
-							itemCount = itemCount * -1
-						end
 						local itemLink = GetContainerItemLink(i, j)
 						if itemLink then
 							local itemName = gsub(string.lower(gsub(itemLink, "^.*%[(.*)%].*$", "%1")), "-", "")
@@ -1974,7 +1978,7 @@ function EZP:GetInventoryID(hand)
 		-- 速效毒药
 		if H == 2 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "速效毒药 VI" then
@@ -1984,7 +1988,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "速效毒药 V" then
@@ -1994,7 +1998,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "速效毒药 IV" then
@@ -2004,7 +2008,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "速效毒药 III" then
@@ -2014,7 +2018,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "速效毒药 II" then
@@ -2024,7 +2028,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "速效毒药" then
@@ -2039,7 +2043,7 @@ function EZP:GetInventoryID(hand)
 		if H == 3 then
 			if not offhandLevelDown then
 				for i = 0, 4 do
-					for j = 1, 36 do
+					for j = 1, GetContainerNumSlots(i) do
 						if GetContainerItemInfo(i, j) then
 							local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 							if link == "致命毒药 V" then
@@ -2050,7 +2054,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "致命毒药 IV" then
@@ -2060,7 +2064,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "致命毒药 III" then
@@ -2070,7 +2074,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "致命毒药 II" then
@@ -2080,7 +2084,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "致命毒药" then
@@ -2094,7 +2098,7 @@ function EZP:GetInventoryID(hand)
 		-- 致残毒药
 		if H == 4 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "致残毒药 II" then
@@ -2104,7 +2108,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "致残毒药" then
@@ -2118,7 +2122,7 @@ function EZP:GetInventoryID(hand)
 		-- 致伤毒药
 		if H == 5 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "致伤毒药 IV" then
@@ -2128,7 +2132,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "致伤毒药 III" then
@@ -2138,7 +2142,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "致伤毒药 II" then
@@ -2148,7 +2152,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "致伤毒药" then
@@ -2163,7 +2167,7 @@ function EZP:GetInventoryID(hand)
 		if H == 6 then
 			if not offhandLevelDown then
 				for i = 0, 4 do
-					for j = 1, 36 do
+					for j = 1, GetContainerNumSlots(i) do
 						if GetContainerItemInfo(i, j) then
 							local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 							if link == "腐蚀毒药 II" then
@@ -2174,7 +2178,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "腐蚀毒药" then
@@ -2188,7 +2192,7 @@ function EZP:GetInventoryID(hand)
 		-- 麻痹毒药
 		if H == 7 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "麻痹毒药 III" then
@@ -2198,7 +2202,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "麻痹毒药 II" then
@@ -2208,7 +2212,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "麻痹毒药" then
@@ -2222,7 +2226,7 @@ function EZP:GetInventoryID(hand)
 		-- 煽动毒药
 		if H == 8 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if
 						GetContainerItemInfo(i, j)
 						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "煽动毒药"
@@ -2236,7 +2240,7 @@ function EZP:GetInventoryID(hand)
 		-- 溶解毒药
 		if H == 9 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "溶解毒药 II" then
@@ -2246,7 +2250,7 @@ function EZP:GetInventoryID(hand)
 				end
 			end
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if GetContainerItemInfo(i, j) then
 						local link = gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1")
 						if link == "溶解毒药" then
@@ -2260,7 +2264,7 @@ function EZP:GetInventoryID(hand)
 		-- 致密磨刀石
 		if H == 10 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if
 						GetContainerItemInfo(i, j)
 						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "致密磨刀石"
@@ -2274,7 +2278,7 @@ function EZP:GetInventoryID(hand)
 		-- 致密平衡石
 		if H == 11 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if
 						GetContainerItemInfo(i, j)
 						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "致密平衡石"
@@ -2288,7 +2292,7 @@ function EZP:GetInventoryID(hand)
 		-- 元素磨刀石
 		if H == 12 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if
 						GetContainerItemInfo(i, j)
 						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "元素磨刀石"
@@ -2302,7 +2306,7 @@ function EZP:GetInventoryID(hand)
 		-- 神圣磨刀石
 		if H == 13 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if
 						GetContainerItemInfo(i, j)
 						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "神圣磨刀石"
@@ -2316,7 +2320,7 @@ function EZP:GetInventoryID(hand)
 		-- 卓越巫师之油
 		if H == 14 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if
 						GetContainerItemInfo(i, j)
 						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "卓越巫师之油"
@@ -2330,7 +2334,7 @@ function EZP:GetInventoryID(hand)
 		-- 卓越法力之油
 		if H == 15 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if
 						GetContainerItemInfo(i, j)
 						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "卓越法力之油"
@@ -2344,7 +2348,7 @@ function EZP:GetInventoryID(hand)
 		-- 神圣巫师之油（return 第4位物品ID自填）
 		if H == 16 then
 			for i = 0, 4 do
-				for j = 1, 36 do
+				for j = 1, GetContainerNumSlots(i) do
 					if
 						GetContainerItemInfo(i, j)
 						and gsub(GetContainerItemLink(i, j), "^.*%[(.*)%].*$", "%1") == "神圣巫师之油"
@@ -2448,9 +2452,9 @@ end
 
 function EZP:AutoApplyPoison()
 	EZP:UpdateTexture()
-	if EZP.ConfigFrame.MainHand:GetAlpha() < 1 then
+	if not EZP.Work.mainHandActive then
 		EZP:ApplyPoisen("MH")
-	elseif EZP.ConfigFrame.OffHand:GetAlpha() < 1 then
+	elseif not EZP.Work.offHandActive then
 		EZP:ApplyPoisen("OH")
 	end
 end
@@ -2581,15 +2585,16 @@ function EZP:BuffFrame_Enchant_OnUpdate(elapsed)
 	if not hasMainHandEnchant and not hasOffHandEnchant then
 		TempEnchant1:Hide()
 		TempEnchant1Duration:Hide()
+		getglobal("TempEnchant1" .. "Count"):SetText("")
 		TempEnchant2:Hide()
 		TempEnchant2Duration:Hide()
+		getglobal("TempEnchant2" .. "Count"):SetText("")
 		BuffFrame:SetPoint("TOPRIGHT", "TemporaryEnchantFrame", "TOPRIGHT", 0, 0)
 		return
 	end
 	-- Has enchants
 	local enchantButton
 	local textureName
-	local buffAlphaValue
 	local enchantIndex = 0
 	if hasOffHandEnchant then
 		enchantIndex = enchantIndex + 1
@@ -2597,7 +2602,6 @@ function EZP:BuffFrame_Enchant_OnUpdate(elapsed)
 		TempEnchant1:SetID(17)
 		TempEnchant1Icon:SetTexture(textureName)
 		TempEnchant1:Show()
-		hasEnchant = 1
 
 		-- Show buff durations if necessary
 		if offHandExpiration then
@@ -2605,6 +2609,8 @@ function EZP:BuffFrame_Enchant_OnUpdate(elapsed)
 		end
 		if offHandCharges and offHandCharges > 0 then
 			getglobal("TempEnchant1" .. "Count"):SetText(offHandCharges)
+		else
+			getglobal("TempEnchant1" .. "Count"):SetText("")
 		end
 		BuffFrame_UpdateDuration(TempEnchant1, offHandExpiration)
 
@@ -2622,14 +2628,15 @@ function EZP:BuffFrame_Enchant_OnUpdate(elapsed)
 		enchantButton:SetID(16)
 		getglobal(enchantButton:GetName() .. "Icon"):SetTexture(textureName)
 		enchantButton:Show()
-		hasEnchant = 1
 
 		-- Show buff durations if necessary
 		if mainHandExpiration then
 			mainHandExpiration = mainHandExpiration / 1000
 		end
 		if mainHandCharges and mainHandCharges > 0 then
-			getglobal("TempEnchant2" .. "Count"):SetText(mainHandCharges)
+			getglobal(enchantButton:GetName() .. "Count"):SetText(mainHandCharges)
+		else
+			getglobal(enchantButton:GetName() .. "Count"):SetText("")
 		end
 		BuffFrame_UpdateDuration(enchantButton, mainHandExpiration)
 
@@ -2658,14 +2665,14 @@ function EzPoisonPromt(arg1)
 	arg1 = string.lower(arg1)
 	if string.sub(arg1, 1, 5) == "scale" then
 		local scale = tonumber(string.sub(arg1, 6, string.len(arg1)))
-		if scale <= 3 and scale >= 0.3 then
+		if scale and scale <= 3 and scale >= 0.3 then
 			EZP:ApplyScale(scale)
 		end
 	elseif string.sub(arg1, 1, 5) == "apply" then
 		EZP:AutoApplyPoison()
 	elseif string.sub(arg1, 1, 7) == "profile" then
 		local num = tonumber(string.sub(arg1, 8, string.len(arg1)))
-		if num <= 7 and num >= 1 then
+		if num and num <= 7 and num >= 1 then
 			EZP:SetProfile(num)
 		end
 	elseif string.sub(arg1, 1, 5) == "reset" then

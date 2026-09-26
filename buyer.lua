@@ -7,18 +7,15 @@ EZPBuyer:RegisterEvent("MERCHANT_SHOW")
 EZPBuyer:RegisterEvent("MERCHANT_CLOSED")
 EZPBuyer:RegisterEvent("TRADE_SKILL_SHOW")
 EZPBuyer:RegisterEvent("TRADE_SKILL_CLOSE")
--- EZPBuyer:RegisterEvent("TRADE_SKILL_UPDATE")
 
 -- 存储从专业技能界面读取的毒药信息
 -- {name = "毒药名称", materials = {{id = 材料ID, count = 数量}, ...}}
 EZPBuyer.PoisonData = {}
--- EZPBuyer.WaitingForTradeSkill = false -- 标记是否正在等待专业技能界面打开
 
 local function getkey()
 	local serverName = GetRealmName()
 	local characterName = UnitName("player")
-	local level = UnitLevel("player")
-	return serverName .. "-" .. characterName .. "-" .. level
+	return serverName .. "-" .. characterName
 end
 
 local function savePoisonData(poisonData)
@@ -26,9 +23,9 @@ local function savePoisonData(poisonData)
 	EZPBuyerData[storageKey] = poisonData
 end
 
-local function getPoisionData()
+local function getPoisonData()
 	local storageKey = getkey()
-	-- print('getPoisionData - storageKey ', storageKey)
+	-- print('getPoisonData - storageKey ', storageKey)
 	return EZPBuyerData[storageKey]
 end
 
@@ -50,6 +47,16 @@ local function processQueue()
 	end
 end
 CreateFrame("Frame"):SetScript("OnUpdate", processQueue)
+
+-- 状态超时清理：seconds 后若 stateName 状态仍为真，则清理并提示
+local function armTimeout(stateName, seconds, message)
+	delayCall(function()
+		if EZPBuyer[stateName] then
+			EZPBuyer[stateName] = nil
+			DEFAULT_CHAT_FRAME:AddMessage("EzPoison: |cFFFF0000" .. message .. "|r", 1, 0, 0)
+		end
+	end, seconds)
+end
 
 -- 尝试打开毒药专业技能界面
 local function OpenPoisonTradeSkill()
@@ -105,7 +112,7 @@ local function ReadPoisonsFromTradeSkill()
 						end
 
 						if reagentLink then
-							local itemIdStr = string.match(reagentLink, "item:(%d+):")
+							local _, _, itemIdStr = string.find(reagentLink, "item:(%d+):")
 							itemId = itemIdStr and tonumber(itemIdStr)
 						end
 
@@ -129,7 +136,6 @@ local function ReadPoisonsFromTradeSkill()
 					name = skillName,
 					materials = materials,
 					tradeSkillIndex = i,
-					originalIndex = table.getn(EZPBuyer.PoisonData) + 1,
 				})
 			end
 		end
@@ -154,7 +160,7 @@ local function ReadPoisonsFromTradeSkill()
 			delayCall(ReadPoisonsFromTradeSkill, 0.5)
 		else
 			EZPBuyer.readRetryCount = 0
-			local cached = getPoisionData()
+			local cached = getPoisonData()
 			if cached and table.getn(cached) > 0 then
 				EZPBuyer.PoisonData = cached
 			end
@@ -202,15 +208,8 @@ local function ScanBagItemsCount()
 							-- DEFAULT_CHAT_FRAME:AddMessage('poisonsMap[name],name='..name)
 							bagItemsCountMap[name] = (bagItemsCountMap[name] or 0) + (itemCount or 1)
 							-- DEFAULT_CHAT_FRAME:AddMessage('bagItemsCountMap['..name..']='..bagItemsCountMap[name])
-
-							if bagItemsCountMap[name] < 0 then
-								bagItemsCountMap[name] = 0
-							end
 						elseif itemId then
 							bagItemsCountMap[itemId] = (bagItemsCountMap[itemId] or 0) + (itemCount or 1)
-							if bagItemsCountMap[itemId] < 0 then
-								bagItemsCountMap[itemId] = 0
-							end
 						end
 					end
 				end
@@ -240,25 +239,27 @@ local function GetItemCountInBags(itemId)
 	return bagItemsCountMap[tostring(itemId)] or 0
 end
 
-local machantItemsMap = {}
+local merchantItemsMap = {}
 -- 缓存商人处物品
 local function ScanMerchantItems()
-	machantItemsMap = {}
+	merchantItemsMap = {}
 	for i = 1, GetMerchantNumItems() do
 		local name, _, cost, stack = GetMerchantItemInfo(i)
 		local itemLink = GetMerchantItemLink(i)
 		if itemLink then
-			local merchantItemId = string.match(itemLink, "item:(%d+):")
-			machantItemsMap[merchantItemId] = {
-				index = i,
-				link = itemLink,
-				name = name,
-				mstack = GetMerchantItemMaxStack(i),
-				istack = stack,
-				cost = cost,
-			}
-			if string.find(itemLink, "瓶") then
-				machantItemsMap[merchantItemId].mstack = 20
+			local _, _, merchantItemId = string.find(itemLink, "item:(%d+):")
+			if merchantItemId then
+				merchantItemsMap[merchantItemId] = {
+					index = i,
+					link = itemLink,
+					name = name,
+					mstack = GetMerchantItemMaxStack(i),
+					istack = stack,
+					cost = cost,
+				}
+				if string.find(itemLink, "瓶") then
+					merchantItemsMap[merchantItemId].mstack = 20
+				end
 			end
 		end
 	end
@@ -266,7 +267,7 @@ end
 
 -- 在商人处查找物品
 local function FindMerchantItem(itemId)
-	return machantItemsMap[tostring(itemId)]
+	return merchantItemsMap[tostring(itemId)]
 end
 
 -- 移除商人界面上的按钮
@@ -342,7 +343,8 @@ local function CreateBuyerFrame()
 	scrollChild:SetWidth(230) -- 相应调整宽度
 	scrollChild:SetHeight(1)
 	scrollChild:EnableMouse(false) -- 禁用鼠标事件，让子元素可以接收
-	scrollChild:SetFrameLevel(scrollFrame:GetFrameLevel() - 1) -- 确保子元素在滚动区域之上
+	scrollChild:SetFrameLevel(scrollFrame:GetFrameLevel() - 1) -- 与 ScrollFrame 同级或更低，避免遮挡
+	scrollChild:Show() -- 显式 Show，避免父级状态导致子级不可见
 	scrollFrame:SetScrollChild(scrollChild)
 
 	frame.ScrollFrame = scrollFrame
@@ -351,14 +353,30 @@ local function CreateBuyerFrame()
 
 	-- 一键购买按钮
 	local buyButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-	buyButton:SetWidth(120)
+	buyButton:SetWidth(100)
 	buyButton:SetHeight(30)
-	buyButton:SetPoint("BOTTOM", frame, "BOTTOM", 0, 15)
-	buyButton:SetText("let's go!")
+	buyButton:SetPoint("BOTTOM", frame, "BOTTOM", -43, 15)
+	buyButton:SetText("开始制作")
 	buyButton:SetScript("OnClick", function()
 		EZPBuyer:BuyMaterials()
 	end)
 	frame.BuyButton = buyButton
+
+	-- 清理缓存按钮
+	local clearCacheButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	clearCacheButton:SetWidth(80)
+	clearCacheButton:SetHeight(30)
+	clearCacheButton:SetPoint("LEFT", buyButton, "RIGHT", 5, 0)
+	clearCacheButton:SetText("清理缓存")
+	clearCacheButton:SetScript("OnClick", function()
+		EZPBuyerData[getkey()] = nil
+		EZPBuyer.PoisonData = {}
+		if EZPBuyer.UpdateBuyerFrame then
+			EZPBuyer.UpdateBuyerFrame()
+		end
+		DEFAULT_CHAT_FRAME:AddMessage("EzPoison: |cFFFFFF00毒药数据缓存已清理|r", 1, 1, 0)
+	end)
+	frame.ClearCacheButton = clearCacheButton
 
 	EZPBuyer.Frame = frame
 	frame:ClearAllPoints()
@@ -405,6 +423,7 @@ local function CreateBuyerFrame()
 		pfUI.api.SkinCloseButton(closeBtn)
 
 		pfUI.api.SkinButton(buyButton)
+		pfUI.api.SkinButton(clearCacheButton)
 	end
 
 	return frame
@@ -426,6 +445,12 @@ local function UpdateBuyerFrame()
 	end
 	frame.PoisonItems = {}
 
+	-- 清除旧的"未学会"提示
+	if frame.ScrollChild.NoPoisonsText then
+		frame.ScrollChild.NoPoisonsText:Hide()
+		frame.ScrollChild.NoPoisonsText = nil
+	end
+
 	-- 获取已学会的毒药
 	local learnedPoisons = EZPBuyer.PoisonData -- GetLearnedPoisons()
 	if table.getn(learnedPoisons) == 0 then
@@ -433,6 +458,7 @@ local function UpdateBuyerFrame()
 		noPoisons:SetPoint("TOP", frame.ScrollChild, "TOP", 0, -10)
 		noPoisons:SetText("未学会任何毒药技能")
 		noPoisons:SetTextColor(1, 0.5, 0.5)
+		frame.ScrollChild.NoPoisonsText = noPoisons
 		frame.ScrollChild:SetHeight(50)
 		return
 	end
@@ -449,6 +475,7 @@ local function UpdateBuyerFrame()
 		-- 确保itemFrame可以接收鼠标事件，但不会阻挡子元素
 		itemFrame:EnableMouse(false) -- 禁用鼠标事件，让子元素可以接收
 		itemFrame:SetFrameLevel(frame.ScrollChild:GetFrameLevel() + 1) -- 确保在滚动子元素之上
+		itemFrame:Show() -- 显式 Show，确保毒药项可见
 
 		-- 毒药名称 - 设置最大宽度，避免与输入框重叠
 		local nameText = itemFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -546,7 +573,6 @@ local function UpdateBuyerFrame()
 		itemFrame.PoisonData = poison
 		itemFrame.EditBox = editBox
 
-		local uniqString = math.floor(GetTime() * 1000)
 		if IsAddOnLoaded("pfUI") then
 			-- pfUI:RegisterSkin("EZPBuyerFrameItem" .. uniqString .. i, "vanilla:tbc", function()
 			--     if IsAddOnLoaded("pfUI") then
@@ -595,6 +621,7 @@ local function UpdateBuyerFrame()
 		frame:Show()
 	end
 end
+EZPBuyer.UpdateBuyerFrame = UpdateBuyerFrame
 
 -- 购买材料
 function EZPBuyer:BuyMaterials()
@@ -648,7 +675,7 @@ function EZPBuyer:BuyMaterials()
 		-- 通过全局名称获取editBox，确保获取正确的值
 		local countText = item.EditBox:GetText()
 		-- print(i, table.getn(EZPBuyer.PoisonData))
-		local poisonData = EZPBuyer.PoisonData[i]
+		local poisonData = item.PoisonData
 		if not poisonData then
 			return
 		end
@@ -738,7 +765,7 @@ function EZPBuyer:BuyMaterials()
 			local item = frame.PoisonItems[i]
 			-- 通过全局名称获取editBox，确保获取正确的值
 			local countText = item.EditBox:GetText()
-			local poisonData = EZPBuyer.PoisonData[i]
+			local poisonData = item.PoisonData
 			if not poisonData then
 				return
 			end
@@ -753,14 +780,17 @@ function EZPBuyer:BuyMaterials()
 			end
 
 			if count > 0 and item.PoisonData and item.PoisonData.materials then
-				EZPBuyer.keepTradeSkillOpen = true
 				if not TradeSkillFrame or not TradeSkillFrame:IsVisible() then
+					DEFAULT_CHAT_FRAME:AddMessage("开始制作 >> " .. poisonName .. " X " .. count .. "（等待毒药技能打开...）")
+					EZPBuyer.pendingCraft = { index = poisonData.tradeSkillIndex, count = count, name = poisonName }
 					CastSpellByName("毒药")
+					armTimeout("pendingCraft", 5, "制作请求超时：毒药技能未能打开")
+					return
 				end
 				TradeSkillFrame:SetPoint("TOPLEFT", EZPBuyer.Frame, "TOPRIGHT", 20, 0)
 				DEFAULT_CHAT_FRAME:AddMessage("开始制作 >> " .. poisonName .. " X " .. count)
-				DoTradeSkill(EZPBuyer.PoisonData[i].tradeSkillIndex, count)
-				SelectTradeSkill(EZPBuyer.PoisonData[i].tradeSkillIndex)
+				DoTradeSkill(poisonData.tradeSkillIndex, count)
+				SelectTradeSkill(poisonData.tradeSkillIndex)
 				return
 			end
 		end
@@ -777,12 +807,13 @@ function EZPBuyer:BuyMaterials()
 
 	-- 计算所需背包空间
 	-- 需要获取每个物品的堆叠数量
+	-- usableSlotStackNums 是"凑整堆"额外购买量（让背包已有材料凑成整数堆），应加到购买量中而非从 needed 中减
 	local totalSlotsNeeded = 0
 	for itemId, needed in pairs(materialNeeds) do
 		-- 尝试从商人处获取堆叠信息,默认假设每堆20个
 		local mitem = FindMerchantItem(itemId)
 
-		needed = needed - (usableSlotStackNums[itemId] or 0)
+		needed = needed + (usableSlotStackNums[itemId] or 0)
 
 		if mitem then
 			-- print(mitem.name, needed, mitem.mstack)
@@ -834,14 +865,15 @@ function EZPBuyer:BuyMaterials()
 	-- end
 	for itemId, needed in pairs(materialNeeds) do
 		local mitem = FindMerchantItem(itemId)
-		purchaseList[mitem.index] = math.ceil(needed / (mitem.istack or 1))
+		-- 加凑堆需要量（让背包已有材料凑成整数堆）
+		local actualToBuy = needed + (usableSlotStackNums[itemId] or 0)
+		purchaseList[mitem.index] = math.ceil(actualToBuy / (mitem.istack or 1))
 	end
 
 	-- 执行购买
 	local purchased = false
 	for merchantIndex, quantity in pairs(purchaseList) do
 		if quantity > 0 then
-			local itemName, _, price, stack = GetMerchantItemInfo(merchantIndex)
 			-- if itemName then
 			--     -- 尝试使用数量参数(如果支持)
 			--     local success = false
@@ -912,7 +944,7 @@ local function CreateMerchantButton()
 		-- 点击事件逻辑待定
 		-- 可以在这里添加显示/隐藏购买助手界面的逻辑
 		if not EZPBuyer.PoisonData or table.getn(EZPBuyer.PoisonData) == 0 then
-			local savedPoisonData = getPoisionData()
+			local savedPoisonData = getPoisonData()
 			if savedPoisonData then
 				EZPBuyer.PoisonData = savedPoisonData
 			end
@@ -920,6 +952,7 @@ local function CreateMerchantButton()
 
 		if not EZPBuyer.PoisonData or table.getn(EZPBuyer.PoisonData) == 0 then
 			EZPBuyer.waitingForPoisonData = true
+			armTimeout("waitingForPoisonData", 5, "无法打开毒药技能，请手动打开一次毒药技能")
 			if OpenPoisonTradeSkill() then
 				DEFAULT_CHAT_FRAME:AddMessage("EzPoison: 正在打开毒药技能...", 0.4, 0.8, 0.4)
 				return
@@ -973,11 +1006,15 @@ local function isPoisonVendor(unit)
 	ptooltip:ClearLines()
 	ptooltip:SetOwner(UIParent, "ANCHOR_NONE")
 	ptooltip:SetUnit(unit)
-	local _txt = getglobal(ptooltip:GetName() .. "TextLeft2")
-	if not _txt then
-		return false
+	local numLines = ptooltip:NumLines() or 0
+	for i = 1, numLines do
+		local txt = getglobal(ptooltip:GetName() .. "TextLeft" .. i)
+		local text = txt and txt:GetText()
+		if text and string.find(text, "毒药商", 1, true) then
+			return true
+		end
 	end
-	return _txt:GetText() == "毒药商"
+	return false
 end
 
 local onMerchantShow = function(fromButton)
@@ -1021,7 +1058,26 @@ function EZPBuyer:OnEvent()
 		EZPBuyerData = EZPBuyerData or {}
 	elseif event == "MERCHANT_SHOW" then
 		onMerchantShow()
-	elseif event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_UPDATE" then
+	elseif event == "TRADE_SKILL_SHOW" then
+		local pending = EZPBuyer.pendingCraft
+		if pending then
+			EZPBuyer.pendingCraft = nil
+			local skillName = pending.index and GetTradeSkillInfo(pending.index)
+			if skillName and skillName == pending.name then
+				if TradeSkillFrame then
+					TradeSkillFrame:SetPoint("TOPLEFT", EZPBuyer.Frame or UIParent, "TOPRIGHT", 20, 0)
+				end
+				DoTradeSkill(pending.index, pending.count)
+				SelectTradeSkill(pending.index)
+			else
+				DEFAULT_CHAT_FRAME:AddMessage(
+					"EzPoison: |cFFFF0000毒药技能列表已变化，制作已取消（请重新打开助手）|r",
+					1,
+					0,
+					0
+				)
+			end
+		end
 		delayCall(ReadPoisonsFromTradeSkill, 0.2)
 	elseif event == "TRADE_SKILL_CLOSE" then
 		-- 专业技能界面关闭时，可以清理数据（可选）
@@ -1044,7 +1100,8 @@ function EZPBuyer:OnEvent()
 				return
 			end
 			if TradeSkillFrame and TradeSkillFrame:IsVisible() then
-				if not string.find(TradeSkillFrameTitleText:GetText() or "", "毒药") then
+				local tradeSkillName = GetTradeSkillLine()
+				if not tradeSkillName or not string.find(tradeSkillName, "毒药") then
 					if EZPBuyer.Frame and EZPBuyer.Frame:IsVisible() then
 						EZPBuyer.Frame:Hide()
 					end
